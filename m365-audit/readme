@@ -1,0 +1,54 @@
+# M365 Tenant Audit Dashboard & Report Generator
+
+Herramienta web de solo lectura diseñada para auditar un tenant de **Microsoft Entra ID / Microsoft 365** mediante la API de **Microsoft Graph**, visualizar métricas clave de seguridad y licenciamiento en un dashboard interactivo y generar informes descargables (PDF / CSV).
+
+---
+
+## 🎯 Objetivo del Proyecto
+
+1. **Extracción automatizada (Solo Lectura):** Conectar con Microsoft Graph mediante autenticación OAuth2 (*Client Credentials Flow*) usando permisos de aplicación (`*.Read.All`).
+2. **Motor de Auditoría:** Analizar el estado del directorio en cuatro pilares críticos:
+   - **Identidades (`/v1.0/users`):** Usuarios activos vs. bloqueados, cuentas invitadas (`Guest`) y cuentas sin licencia.
+   - **Roles Privilegiados (`/v1.0/directoryRoles`):** Inventario de administradores globales (*Global Administrators*) y roles críticos.
+   - **Postura de Seguridad (`/v1.0/security/secureScores` y reportes MFA):** Puntuación de seguridad (*Microsoft Secure Score*) y adopción de autenticación multifactor (MFA).
+   - **Licenciamiento (`/v1.0/subscribedSkus`):** Licencias contratadas vs. asignadas y detección de licencias ociosas.
+3. **Dashboard Web:** Interfaz visual con KPIs, gráficas comparativas e historial de instantáneas (*snapshots*) en SQLite.
+4. **Generador de Informes:** Exportación ejecutiva en PDF y volcado de datos en CSV.
+
+---
+
+## 🛠️ Stack Tecnológico Planificado
+
+- **Backend:** Python 3.11+, FastAPI, Uvicorn, `httpx`, `python-dotenv`.
+- **Base de datos:** SQLite (`audit_snapshots.db`) para almacenamiento local de auditorías.
+- **Frontend:** HTML5, Tailwind CSS, Chart.js y JavaScript (ES6+).
+- **Asistente de desarrollo:** OpenCode (configurado mediante `AGENTS.md`).
+
+---
+
+## ⚠️ Estado Actual y Motivo del Bloqueo
+
+Se ha completado el registro inicial de la aplicación en Microsoft Entra ID, pero **la conexión contra datos reales del tenant queda pendiente** por restricciones de permisos del rol actual:
+
+- **Rol disponible en el tenant:** *Administrador de aplicaciones en la nube* (*Cloud Application Administrator*).
+- **Alcance logrado:**
+  - Registro de la aplicación en Entra ID (`App Registration`).
+  - Obtención de `TENANT_ID` (`3a6ff682-9d09-485b-8d4e-7d9981805487`) y `CLIENT_ID` (`881df154-274a-442d-a0e9-a70b47295bc4`).
+  - Generación de `CLIENT_SECRET`.
+- **Bloqueo encontrado:**
+  - Para leer información global del tenant en modo desatendido (*Application Permissions*), Microsoft Graph exige que un **Administrador Global** (*Global Administrator*) o **Administrador de Roles Privilegiados** conceda explícitamente el **Consentimiento de Administrador (*Admin Consent*)** sobre los permisos `User.Read.All`, `Directory.Read.All`, `AuditLog.Read.All`, `Reports.Read.All`, `SecurityEvents.Read.All` y `Organization.Read.All`.
+  - Asimismo, si las políticas de seguridad del tenant restringen el acceso o requieren validación adicional de credenciales/secretos, la obtención del token o la consulta a los endpoints devuelve error de autorización (`401` / `403` / `AADSTS*`).
+
+---
+
+## 🚀 Pasos para Retomar el Proyecto
+
+1. **Solicitar aprobación al Administrador Global del Tenant:**
+   - Entrar en **Microsoft Entra ID > Registros de aplicaciones > [Nombre de la App] > Permisos de API**.
+   - Añadir los permisos de aplicación de solo lectura de Microsoft Graph.
+   - Pulsar **Conceder consentimiento de administrador para [Organización]**.
+2. **Verificar credenciales en `.env`:**
+   ```env
+   TENANT_ID=3a6ff682-9d09-485b-8d4e-7d9981805487
+   CLIENT_ID=881df154-274a-442d-a0e9-a70b47295bc4
+   CLIENT_SECRET=<VALOR_DEL_SECRETO_GENERADO>
