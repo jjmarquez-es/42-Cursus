@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Factura version="1.0" moneda="EUR">
+  <Cabecera>
+    <TipoDocumento>FACTURA</TipoDocumento>
+    <NumeroFactura>FAC-2026-XML-001</NumeroFactura>
+    <FechaEmision>2026-12-10</FechaEmision>
+    <FechaOperacion>2026-12-09</FechaOperacion>
+    <FechaVencimiento>2027-01-09</FechaVencimiento>
+    <ReferenciaPedido>PO-2026-9051</ReferenciaPedido>
+    <Descripcion>Licencias de software y servicios de integracion Q4 2026</Descripcion>
+    <AlbaranesAsociados>
+      <Albaran>ALB-2026-510</Albaran>
+      <Albaran>ALB-2026-511</Albaran>
+    </AlbaranesAsociados>
+  </Cabecera>
+  <Emisor>
+    <CIF>A11223344</CIF>
+    <RazonSocial>Cloud Hosting &amp; Systems SA</RazonSocial>
+    <Direccion>Paseo de la Castellana 120, 28046 Madrid</Direccion>
+  </Emisor>
+  <Receptor>
+    <CIF>B87654321</CIF>
+    <RazonSocial>Transcender Global SL</RazonSocial>
+    <Direccion>Av. de Andalucia 45, 14005 Cordoba</Direccion>
+  </Receptor>
+  <LineasDetalle>
+    <Linea numero="1">
+      <Descripcion>Licencia Plataforma Analitica IA (Anual)</Descripcion>
+      <Cantidad>1.00</Cantidad>
+      <PrecioUnitario>1200.00</PrecioUnitario>
+      <Descuento>100.00</Descuento>
+      <Subtotal>1100.00</Subtotal>
+    </Linea>
+    <Linea numero="2">
+      <Descripcion>Consultoria de Integracion Seguridad FLE</Descripcion>
+      <Cantidad>8.00</Cantidad>
+      <PrecioUnitario>75.00</PrecioUnitario>
+      <Descuento>0.00</Descuento>
+      <Subtotal>600.00</Subtotal>
+    </Linea>
+    <Linea numero="3">
+      <Descripcion>Modulo Conectores ERP y Facturae</Descripcion>
+      <Cantidad>2.00</Cantidad>
+      <PrecioUnitario>150.00</PrecioUnitario>
+      <Descuento>25.00</Descuento>
+      <Subtotal>275.00</Subtotal>
+    </Linea>
+  </LineasDetalle>
+  <Totales>
+    <BaseImponible>1975.00</BaseImponible>
+    <PorcentajeIVA>21.00</PorcentajeIVA>
+    <ImporteIVA>414.75</ImporteIVA>
+    <ImporteTotal>2389.75</ImporteTotal>
+  </Totales>
+</Factura>

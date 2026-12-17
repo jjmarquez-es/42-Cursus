@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IO_moon - Inicio de Sesión</title>
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/footer.js" defer></script>
+</head>
+<body class="login-space-theme min-h-screen flex flex-col bg-slate-950 text-gray-900 relative overflow-x-hidden">
+
+    <!-- Realistic background video: Jupiter and its moon Io -->
+    <video id="bg-space-video" autoplay muted playsinline preload="auto" aria-hidden="true">
+        <source src="assets/jupiter_io.mp4" type="video/mp4">
+    </video>
+    <div id="bg-space-overlay" aria-hidden="true"></div>
+
+    <!-- Main container centering the login card and pushing the footer down -->
+    <main class="relative z-10 flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8 bg-white p-8 rounded-xl border border-gray-200 shadow-xl">
+            
+            <!-- Header and Brand (Compact horizontal layout) -->
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center gap-2.5">
+                    <img src="assets/IO_moon_black.png" alt="Logo IO_moon" class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-contain bg-emerald-50 border border-emerald-200 p-0.5 shadow-sm">
+                    <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
+                        IO_moon
+                    </h2>
+                </div>
+                <p class="mt-2 text-xs sm:text-sm text-gray-600">
+                    Introduce tus credenciales para acceder al sistema
+                </p>
+            </div>
+
+            <!-- Error / Info Alert -->
+            <div id="login-alert" class="hidden p-3 rounded-lg text-sm bg-red-50 border border-red-200 text-red-700">
+                <span id="login-alert-text">Credenciales no válidas</span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="mt-8 space-y-6" novalidate>
+                <div class="space-y-4">
+                    
+                    <!-- Field: Email -->
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700">
+                            Correo electrónico
+                        </label>
+                        <div class="mt-1">
+                            <input 
+                                id="username" 
+                                name="username" 
+                                type="email" 
+                                autocomplete="username" 
+                                required 
+                                placeholder="usuario@empresa.com"
+                                class="appearance-none block w-full px-3 py-2.5 border border-gray-300 rounded-lg bg-white placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all sm:text-sm"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Field: Password -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700">
+                            Contraseña
+                        </label>
+                        <div class="mt-1 relative">
+                            <input 
+                                id="password" 
+                                name="password" 
+                                type="password" 
+                                autocomplete="current-password" 
+                                required 
+                                placeholder="••••••••"
+                                class="appearance-none block w-full px-3 py-2.5 border border-gray-300 rounded-lg bg-white placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all sm:text-sm"
+                            >
+                            <button 
+                                type="button" 
+                                id="btn-toggle-password" 
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                            >
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Submit Button -->
+                <div>
+                    <button 
+                        type="submit" 
+                        id="btn-login-submit"
+                        class="modal-btn w-full"
+                    >
+                        <span id="btn-login-text">Iniciar Sesión</span>
+                    </button>
+                </div>
+
+                <!-- Google OAuth Button -->
+                <div class="pt-4 border-t border-gray-100 text-center">
+                    <button
+                        type="button"
+                        onclick="loginWithGoogle()"
+                        class="w-full flex justify-center items-center gap-3 px-4 py-2.5 border border-transparent rounded-lg shadow-sm text-white font-semibold bg-[#4285F4] hover:bg-[#3367D6] active:bg-[#2A56C6] transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#4285F4] text-sm"
+                    >
+                        <span class="bg-white p-1 rounded flex items-center justify-center shrink-0">
+                            <svg class="h-4 w-4" viewBox="0 0 48 48" aria-hidden="true">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                        </span>
+                        <span>Iniciar sesión con Google</span>
+                    </button>
+                </div>
+				<!-- Invitation code registration link -->
+				<div class="pt-4 border-t border-gray-100 text-center">
+					<p class="text-xs text-gray-500 mb-2">¿Has recibido un código de invitación?</p>
+					<a
+						href="accept-invite.html"
+						id="link-register-invite"
+						class="w-full flex justify-center items-center px-4 py-2.5 border border-emerald-200 rounded-lg text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+					>
+						Registrarse con invitación
+					</a>
+				</div>
+            </form>
+
+            <!-- Step 2: 2FA Verification (Hidden by default) -->
+            <div id="box-2fa-verify" class="hidden mt-6 space-y-5">
+                <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950">
+                    <h3 class="text-sm font-bold">Verificación en Dos Pasos (2FA)</h3>
+                    <p class="text-xs text-indigo-800 mt-1">
+                        Hemos enviado un código numérico de 8 dígitos a tu correo electrónico registrado. Introdúcelo para completar el acceso.
+                    </p>
+                </div>
+
+                <div>
+                    <label for="login-2fa-code" class="block text-xs font-semibold text-gray-700 uppercase mb-1.5">
+                        Código de Verificación (8 dígitos)
+                    </label>
+                    <input
+                        id="login-2fa-code"
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]{8}"
+                        maxlength="8"
+                        autocomplete="one-time-code"
+                        placeholder="00000000"
+                        class="appearance-none block w-full px-3 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 text-lg font-mono tracking-[0.28em] text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                    >
+                </div>
+
+                <div class="space-y-2.5">
+                    <button
+                        type="button"
+                        id="btn-2fa-login-submit"
+                        class="modal-btn w-full"
+                    >
+                        <span id="btn-2fa-login-text">Verificar y Entrar</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="btn-2fa-login-cancel"
+                        class="w-full py-2 px-4 border border-gray-300 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-50 transition"
+                    >
+                        &larr; Volver al inicio de sesión
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="js/index.js?v=2"></script>
+    <!-- Global Common Footer (direct child of body) -->
+    <footer id="global-footer" class="relative z-10"></footer>
+
+</body>
+</html>

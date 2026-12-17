@@ -1,0 +1,15 @@
+{
+  "invoices": [
+    {
+      "invoice_number": "PRUEBA-NUEVAS-65A1E1E49B50",
+      "description": "Prueba de importación con emisor y receptor nuevos",
+      "invoice_date": "2026-12-11",
+      "emitter_cif": "B58927725",
+      "receiver_cif": "B69152116",
+      "invoice_base_amount": "100.00",
+      "vat_percentage": "21.00",
+      "vat_amount": "21.00",
+      "total": "121.00"
+    }
+  ]
+}

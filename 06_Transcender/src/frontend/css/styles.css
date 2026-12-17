@@ -1,0 +1,152 @@
+:root {
+  /* Brand and semantic palette (IO_moon) */
+  --color-primary: #4f46e5;       /* indigo-600 */
+  --color-primary-hover: #4338ca; /* indigo-700 */
+  --color-accent: #059669;        /* emerald-600 */
+  --color-accent-hover: #047857;  /* emerald-700 */
+  --color-bg: #f8fafc;            /* slate-50 */
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;        /* slate-200 */
+  --color-text: #1f2937;          /* gray-800 */
+  --color-text-muted: #6b7280;    /* gray-500 */
+  --color-success: #065f46;       /* emerald-800 */
+  --color-warning: #92400e;       /* amber-800 */
+  --color-danger: #b91c1c;        /* red-700 */
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Border radius and elevation */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Centered dark backdrop overlay */
+.modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100vw;
+height: 100vh;
+background-color: rgba(0, 0, 0, 0.6);
+backdrop-filter: blur(4px);
+display: flex;
+justify-content: center;
+align-items: center;
+z-index: 9999;
+transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+/* Hide modal */
+.modal-overlay.hidden {
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+
+/* Centered floating card */
+.modal-box {
+background: #ffffff;
+border-radius: 12px;
+padding: 32px 28px;
+max-width: 440px;
+width: 90%;
+text-align: center;
+box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+border: 1px solid #e5e7eb;
+transform: translateY(0);
+transition: transform 0.25s ease;
+}
+
+.modal-overlay.hidden .modal-box {
+transform: translateY(-20px);
+}
+
+.modal-icon {
+display: flex;
+justify-content: center;
+margin-bottom: 16px;
+}
+
+.modal-title {
+font-size: 1.35rem;
+font-weight: 700;
+color: #111827;
+margin-bottom: 8px;
+}
+
+.modal-description {
+font-size: 0.95rem;
+color: #4b5563;
+line-height: 1.5;
+margin-bottom: 24px;
+}
+
+.modal-btn {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border: none;
+  padding: 10px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  width: 100%;
+}
+
+.modal-btn:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* Fullscreen background video */
+#bg-space-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #030712;
+}
+
+/* Subtle contrast overlay to ensure form readability */
+#bg-space-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(2, 6, 23, 0.20) 0%, rgba(2, 6, 23, 0.62) 100%);
+}
+
+/* Translucent footer style exclusive to the login space background */
+body.login-space-theme #global-footer,
+body.login-space-theme #global-footer footer {
+	background-color: rgba(15, 23, 42, 0.55) !important;
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+	color: #cbd5e1 !important;
+}
+
+body.login-space-theme #global-footer a,
+body.login-space-theme #global-footer span,
+body.login-space-theme #global-footer p {
+	color: #94a3b8 !important;
+}
+
+body.login-space-theme #global-footer a:hover {
+	color: #34d399 !important;
+}
+

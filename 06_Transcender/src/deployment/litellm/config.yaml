@@ -1,0 +1,11 @@
+model_list:
+  # Remote model available in this release.
+  - model_name: qwen-gpu
+    litellm_params:
+      model: openai/qwen3.5
+      api_base: os.environ/REMOTE_LITELLM_API_BASE
+      api_key: os.environ/REMOTE_LITELLM_API_KEY
+      reasoning_effort: "none"
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

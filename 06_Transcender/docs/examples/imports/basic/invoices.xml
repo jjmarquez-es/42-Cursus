@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<invoices>
+  <invoice>
+    <invoice_number>TEST-IMP-20261130-A-FAC-XML-01</invoice_number>
+    <description>Prueba de importación XML 1</description>
+    <invoice_date>2026-11-30</invoice_date>
+    <operation_date>2026-11-30</operation_date>
+    <expiration_date>2026-12-30</expiration_date>
+    <emitter_cif>B12345678</emitter_cif>
+    <receiver_cif>B87654321</receiver_cif>
+    <invoice_base_amount>100.00</invoice_base_amount>
+    <vat_percentage>21.00</vat_percentage>
+    <vat_amount>21.00</vat_amount>
+    <total>121.00</total>
+    <purchase_order_reference>PED-TEST-XML-01</purchase_order_reference>
+    <delivery_note_references>["REF-EXTERNA-XML-01"]</delivery_note_references>
+    <lines>[{"description": "Servicio de prueba, revisión y gestión", "quantity": "1", "unit_price": "100.00", "discount_amount": null, "total": "100.00"}]</lines>
+  </invoice>
+  <invoice>
+    <invoice_number>TEST-IMP-20261130-A-FAC-XML-02</invoice_number>
+    <description>Prueba de importación XML 2</description>
+    <invoice_date>2026-11-30</invoice_date>
+    <operation_date />
+    <expiration_date />
+    <emitter_cif>B12345678</emitter_cif>
+    <receiver_cif>B87654321</receiver_cif>
+    <invoice_base_amount>200.00</invoice_base_amount>
+    <vat_percentage>21.00</vat_percentage>
+    <vat_amount>42.00</vat_amount>
+    <total>242.00</total>
+    <purchase_order_reference />
+    <delivery_note_references>[]</delivery_note_references>
+    <lines>[{"description": "Servicio de prueba, revisión y gestión", "quantity": "2", "unit_price": "100.00", "discount_amount": null, "total": "200.00"}]</lines>
+  </invoice>
+</invoices>

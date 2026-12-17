@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IO_moon | Mi Perfil</title>
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="icon" href="assets/IO_moon.png">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/auth_guard.js"></script>
+    <script src="js/navbar.js" defer></script>
+    <script src="js/profile.js" defer></script>
+    <script src="js/ui_components.js"></script>
+    <script src="js/footer.js" defer></script>
+</head>
+<body class="h-full bg-slate-50 text-gray-900 font-sans flex flex-col min-h-screen">
+
+    <!-- Corporate Header -->
+    <header id="global-header"></header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- Section header -->
+        <div class="flex flex-col sm:flex-row justify-between sm:items-center pb-6 border-b border-gray-200 mb-6 gap-2">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Mi Perfil</h2>
+                <p class="text-sm text-gray-500">Consulta y actualiza tus datos de acceso y preferencias de cuenta.</p>
+            </div>
+        </div>
+
+        <!-- Alert Box -->
+        <div id="profile-alert" class="hidden mb-6 p-4 rounded-xl text-sm font-medium transition-all"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Sidebar Card: User Summary -->
+            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col items-center text-center h-fit">
+                <div class="w-24 h-24 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-3xl mb-4 border-2 border-indigo-200" id="avatar-placeholder">
+                    U
+                </div>
+                <h3 id="card-username" class="text-lg font-bold text-gray-900">Cargando...</h3>
+                <p id="card-email" class="text-sm text-gray-500 mb-3">-</p>
+                
+                <div class="flex flex-wrap gap-2 justify-center mb-4">
+                    <span id="card-role" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 uppercase">
+                        -
+                    </span>
+                    <span id="card-status" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+                        Activo
+                    </span>
+                    <span id="card-2fa-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                        2FA Inactivo
+                    </span>
+                </div>
+                
+                <div class="w-full border-t border-gray-100 pt-4 text-xs text-gray-400 space-y-1 text-left">
+                    <p><strong>Tipo de Cuenta:</strong> <span id="card-account-type">Local</span></p>
+                    <p><strong>ID Usuario:</strong> <span id="card-user-id" class="font-mono text-[11px] break-all">-</span></p>
+                </div>
+            </div>
+
+            <!-- Right Column: Forms, Security, and Privacy -->
+            <div class="md:col-span-2 space-y-6">
+                
+                <!-- Main Form: Profile Data and Password -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
+                    <form id="form-profile" class="space-y-6">
+                        
+                        <!-- Basic Information -->
+                        <div>
+                            <h4 class="text-base font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-100">Datos Personales</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="profile-username" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nombre Completo</label>
+                                    <input type="text" id="profile-username" required maxlength="255" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition">
+                                </div>
+
+                                <div>
+                                    <label for="profile-email" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Correo Electrónico</label>
+                                    <input type="email" id="profile-email" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Password Change -->
+                        <div id="section-password">
+                            <h4 class="text-base font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-100">Seguridad & Contraseña</h4>
+                            <p class="text-xs text-gray-400 mb-4">Deja estos campos vacíos si no deseas modificar tu clave actual (8-128 caracteres con mayúscula, minúscula, número y símbolo ASCII).</p>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="profile-current-password" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Contraseña Actual</label>
+                                    <input type="password" id="profile-current-password" placeholder="Requerida solo si cambias la contraseña" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition">
+                                </div>
+
+                                <div>
+                                    <label for="profile-new-password" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nueva Contraseña</label>
+                                    <input type="password" id="profile-new-password" maxlength="128" placeholder="8-128 caracteres (A-Z, a-z, 0-9 y símbolo)" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition">
+                                </div>
+
+                                <div>
+                                    <label for="profile-confirm-password" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Confirmar Nueva Contraseña</label>
+                                    <input type="password" id="profile-confirm-password" maxlength="128" placeholder="Repite la nueva contraseña" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="pt-4 border-t border-gray-100 flex justify-end gap-3">
+                            <button type="button" id="btn-reset-profile" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                                Restablecer
+                            </button>
+                            <button type="submit" id="btn-save-profile" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg text-sm shadow-sm transition-colors flex items-center gap-2">
+                                <span>Guardar Cambios</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Two-Factor Authentication (2FA) -->
+                <div id="section-2fa" class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h4 class="text-base font-semibold text-gray-800">Autenticación en Dos Pasos (2FA)</h4>
+                                <span id="twofa-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                    Comprobando...
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">
+                                Añade una capa extra de seguridad solicitando un código numérico de 8 dígitos al iniciar sesión.
+                            </p>
+                        </div>
+
+                        <div class="shrink-0">
+                            <button type="button" id="btn-2fa-toggle" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                                Activar 2FA
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 of 2FA Challenge -->
+                    <div id="twofa-challenge-box" class="hidden mt-5 p-4 sm:p-5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h5 id="twofa-challenge-title" class="text-sm font-semibold text-indigo-950">
+                                    Introduce el código de verificación
+                                </h5>
+                                <p id="twofa-challenge-desc" class="text-xs text-indigo-800 mt-0.5">
+                                    Hemos enviado un código numérico de 8 dígitos a tu correo electrónico registrado.
+                                </p>
+                            </div>
+                            <button type="button" id="btn-2fa-cancel" class="text-xs font-medium text-indigo-700 hover:text-indigo-900 underline shrink-0">
+                                Cancelar
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                            <div class="flex-grow">
+                                <label for="twofa-code-input" class="block text-xs font-semibold text-indigo-900 uppercase mb-1">
+                                    Código de 8 dígitos
+                                </label>
+                                <input
+                                    type="text"
+                                    id="twofa-code-input"
+                                    inputmode="numeric"
+                                    pattern="[0-9]{8}"
+                                    maxlength="8"
+                                    autocomplete="one-time-code"
+                                    placeholder="00000000"
+                                    class="w-full px-3.5 py-2.5 bg-white border border-indigo-300 rounded-lg text-base font-mono tracking-[0.25em] text-center text-gray-900 focus:ring-2 focus:ring-indigo-500 outline-none transition"
+                                >
+                            </div>
+                            <button type="button" id="btn-2fa-verify" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg text-sm shadow-sm transition shrink-0">
+                                Confirmar Código
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+				<!-- Google Account (OAuth 2.0) -->
+				<div id="section-google-oauth" class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
+					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+						<div>
+							<div class="flex items-center gap-2.5">
+								<h4 class="text-base font-semibold text-gray-800">Cuenta de Google</h4>
+								<span id="google-link-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+									Comprobando...
+								</span>
+							</div>
+							<p class="text-xs text-gray-500 mt-1">
+								Vincula tu cuenta de Google para poder iniciar sesión mediante OAuth 2.0.
+							</p>
+						</div>
+
+						<div class="shrink-0">
+							<button type="button" id="btn-google-link-toggle" class="px-4 py-2 rounded-lg text-sm font-medium bg-[#4285F4] hover:bg-[#3367D6] text-white shadow-sm transition">
+								Vincular con Google
+							</button>
+						</div>
+					</div>
+				</div>
+
+                <!-- Privacy and Data Management (GDPR: Export and Account Deletion) -->
+                <div id="section-privacy-data" class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm space-y-6">
+                    <div>
+                        <h4 class="text-base font-semibold text-gray-800 pb-2 border-b border-gray-100">Privacidad y Gestión de Datos</h4>
+                        <p class="text-xs text-gray-500 mt-2">
+                            Ejerce tus derechos de portabilidad y supresión conforme a nuestra <a href="privacy.html" class="text-indigo-600 hover:underline font-medium">Política de Privacidad</a>.
+                        </p>
+                    </div>
+
+                    <!-- 1. Export Personal Data (GET /api/users/me/data) -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-gray-200">
+                        <div>
+                            <h5 class="text-sm font-semibold text-gray-800">Exportar mis datos personales</h5>
+                            <p class="text-xs text-gray-500 mt-0.5">
+                                Descarga una copia en formato JSON con los datos de tu cuenta, metadatos de documentos e invitación asociada.
+                            </p>
+                        </div>
+                        <button type="button" id="btn-export-user-data" class="px-4 py-2 rounded-lg text-sm font-medium border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition shrink-0">
+                            Descargar JSON
+                        </button>
+                    </div>
+
+                    <!-- 2. Permanently Delete Account (POST /api/users/me/deletion/request + /confirm) -->
+                    <div class="p-4 sm:p-5 rounded-xl bg-red-50/50 border border-red-200 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h5 class="text-sm font-semibold text-red-900">Eliminar cuenta permanentemente</h5>
+                                <p class="text-xs text-red-700/90 mt-0.5">
+                                    Esta acción es irreversible. Se enviará un código de verificación de 8 dígitos a tu correo para confirmar el borrado definitivo de tu cuenta.
+                                </p>
+                            </div>
+                            <button type="button" id="btn-request-account-deletion" class="px-4 py-2 rounded-lg text-sm font-medium bg-red-600 hover:bg-red-700 text-white shadow-sm transition shrink-0">
+                                Solicitar Eliminación
+                            </button>
+                        </div>
+
+                        <!-- Step 2: Account deletion confirmation -->
+                        <div id="account-deletion-challenge-box" class="hidden pt-4 border-t border-red-200 space-y-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h6 class="text-sm font-semibold text-red-950">Confirmar borrado definitivo de cuenta</h6>
+                                    <p id="deletion-challenge-desc" class="text-xs text-red-800 mt-0.5">
+                                        Introduce el código de 8 dígitos enviado a tu correo electrónico y marca la casilla de confirmación.
+                                    </p>
+                                </div>
+                                <button type="button" id="btn-deletion-cancel" class="text-xs font-medium text-red-700 hover:text-red-900 underline shrink-0">
+                                    Cancelar
+                                </button>
+                            </div>
+
+                            <label class="flex items-start gap-2.5 text-xs text-red-900 cursor-pointer select-none bg-white/80 p-3 rounded-lg border border-red-200">
+                                <input type="checkbox" id="deletion-confirm-checkbox" class="mt-0.5 h-4 w-4 rounded border-red-300 text-red-600 focus:ring-red-500">
+                                <span>
+                                    Comprendo que mi cuenta y mi acceso al sistema se eliminarán de forma permanente e irreversible.
+                                </span>
+                            </label>
+
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                                <div class="flex-grow">
+                                    <label for="deletion-code-input" class="block text-xs font-semibold text-red-900 uppercase mb-1">
+                                        Código de 8 dígitos
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="deletion-code-input"
+                                        inputmode="numeric"
+                                        pattern="[0-9]{8}"
+                                        maxlength="8"
+                                        autocomplete="one-time-code"
+                                        placeholder="00000000"
+                                        class="w-full px-3.5 py-2.5 bg-white border border-red-300 rounded-lg text-base font-mono tracking-[0.25em] text-center text-gray-900 focus:ring-2 focus:ring-red-500 outline-none transition"
+                                    >
+                                </div>
+                                <button type="button" id="btn-confirm-account-deletion" class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg text-sm shadow-sm transition shrink-0">
+                                    Eliminar Cuenta Definitivamente
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Global Common Footer -->
+    <footer id="global-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IO_moon | Centro Documental</title>
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="icon" href="assets/IO_moon.png">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/auth_guard.js"></script>
+    <script src="js/navbar.js" defer></script>
+	<script src="js/ui_components.js"></script>
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/footer.js" defer></script>
+</head>
+<body class="bg-slate-50 flex flex-col min-h-screen text-gray-800 font-sans">
+
+    <!-- Unified Global Header -->
+    <header id="global-header"></header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 sm:px-6 py-8 flex flex-col w-full max-w-7xl">
+
+        <div class="text-center mb-8">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">Centro de Operaciones Documentales</h2>
+            <p class="text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
+                Pipeline blindado: Ingesta Zero-Trust, extracción neuronal multimodal, gestión de facturas y albaranes con cifrado FLE en reposo.
+            </p>
+        </div>
+
+        <!-- SHORTCUTS TO MANAGEMENT WINDOWS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+            
+            <!-- 1. Unified Smart Ingestion -->
+			<button type="button" id="card-action-ingestion" onclick="openUnifiedIngestionModal()" class="group bg-white hover:bg-indigo-50/40 border border-gray-200 hover:border-indigo-400 rounded-xl shadow-sm p-5 text-left transition-all flex items-center justify-between gap-4">
+				<div class="flex items-center gap-4">
+					<div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shrink-0">
+						📥
+					</div>
+					<div>
+						<h3 class="text-base sm:text-lg font-bold text-gray-900 group-hover:text-indigo-700 transition-colors">Ingesta de Documentos</h3>
+						<p class="text-xs sm:text-sm text-gray-500">Sube uno o varios archivos (PDF, imágenes, CSV, JSON, XML) o haz una foto</p>
+					</div>
+				</div>
+			</button>
+            <!-- 4. Invoice Management -->
+            <button type="button" id="card-action-invoices" onclick="openInvoicesModal()" class="group bg-white hover:bg-indigo-50/40 border border-gray-200 hover:border-indigo-400 rounded-xl shadow-sm p-5 text-left transition-all flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shrink-0">
+                        🧾
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-gray-900 group-hover:text-indigo-700 transition-colors">Gestión de Facturas</h3>
+                        <p class="text-xs sm:text-sm text-gray-500">Consultar, crear, editar líneas y eliminar facturas</p>
+                    </div>
+                </div>
+            </button>
+
+            <!-- 5. Delivery Notes Management -->
+            <button type="button" id="card-action-delivery-notes" onclick="openDeliveryNotesModal()" class="group bg-white hover:bg-indigo-50/40 border border-gray-200 hover:border-indigo-400 rounded-xl shadow-sm p-5 text-left transition-all flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shrink-0">
+                        📦
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-gray-900 group-hover:text-indigo-700 transition-colors">Gestión de Albaranes</h3>
+                        <p class="text-xs sm:text-sm text-gray-500">Consultar, crear, editar y eliminar albaranes</p>
+                    </div>
+                </div>
+            </button>
+
+            <!-- 6. Secure Export -->
+            <button type="button" id="card-action-export" data-requires-write="true" onclick="openExportModal()" class="group bg-white hover:bg-indigo-50/40 border border-gray-200 hover:border-indigo-400 rounded-xl shadow-sm p-5 text-left transition-all flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shrink-0">
+                        📤
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-gray-900 group-hover:text-indigo-700 transition-colors">Exportación Segura</h3>
+                        <p class="text-xs sm:text-sm text-gray-500">Descifrar y descargar en CSV, Excel, JSON o ZIP</p>
+                    </div>
+                </div>
+            </button>
+        </div>
+
+		<!-- ================================================================== -->
+        <!-- MAIN SECTION: MY PROCESSED DOCUMENTS (GET /api/documents) -->
+        <!-- ================================================================== -->
+        <section id="section-my-documents" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden w-full">
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100 gap-3">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <span>📋</span> Mis Documentos Procesados
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Histórico de expedientes (facturas y albaranes) protegidos criptográficamente</p>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input type="text" id="doc-filter-search" placeholder="Buscar archivo o referencia..." class="bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    <select id="doc-filter-type" onchange="loadDocumentsList(true)" class="bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="">Todos los tipos</option>
+                        <option value="INVOICE">Facturas</option>
+                        <option value="DELIVERY_NOTE">Albaranes</option>
+                        <option value="UNKNOWN">Desconocidos</option>
+                    </select>
+                    <select id="doc-filter-status" onchange="loadDocumentsList(true)" class="bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="">Todos los estados</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                        <option value="EXTRACTED">EXTRACTED</option>
+                        <option value="IN_PROGRESS">IN_PROGRESS</option>
+                        <option value="PENDING">PENDING</option>
+                        <option value="ERROR">ERROR</option>
+                    </select>
+                    <button type="button" onclick="loadDocumentsList(true)" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors">
+                        Buscar Documentos
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto border border-gray-200 rounded-xl shadow-sm w-full">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Archivo</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Expediente</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Tipo</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Fecha</th>
+                                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Estado</th>
+                                <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documents-list-body" class="bg-white divide-y divide-gray-200">
+                            <tr><td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500">Cargando registros...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex justify-between items-center pt-1">
+                    <button type="button" id="doc-btn-prev" onclick="changeDocumentsPage(-1)" disabled class="px-3.5 py-1.5 text-xs font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-40">
+                        ← Anterior
+                    </button>
+                    <span id="doc-page-info" class="text-xs text-gray-500 font-medium">Página 1</span>
+                    <button type="button" id="doc-btn-next" onclick="changeDocumentsPage(1)" disabled class="px-3.5 py-1.5 text-xs font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-40">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Shared datalist of known company UUIDs -->
+    <datalist id="known-company-uuids"></datalist>
+
+    <!-- ================================================================== -->
+    <!-- INVOICE MANAGEMENT MODAL (/api/invoices)                           -->
+    <!-- ================================================================== -->
+
+	<!-- ================================================================== -->
+    <!-- SECURE DATA EXPORT MODAL (/api/documents/export)                   -->
+    <!-- ================================================================== -->
+    <div id="modal-export" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-5xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <!-- Draggable Header -->
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-slate-100 border-b border-gray-200 gap-3 shrink-0">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <span>📤</span> Exportación Segura de Datos
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Descifra bajo demanda los registros autorizados en el formato seleccionado</p>
+                </div>
+                <button type="button" onclick="closeExportModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition" aria-label="Cerrar exportación">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label for="export-start-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Inicio</label>
+                        <input type="date" id="export-start-date" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500" />
+                    </div>
+                    <div>
+                        <label for="export-end-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Fin</label>
+                        <input type="date" id="export-end-date" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500" />
+                    </div>
+                    <div>
+						<label for="export-doc-type" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Tipo Documento</label>
+						<select id="export-doc-type" onchange="loadExportPreview()" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+							<option value="FACTURA">Facturas</option>
+							<option value="ALBARAN">Albaranes</option>
+						</select>
+					</div>
+                    <div>
+                        <label for="export-tax-id" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Filtrar por CIF / Referencia</label>
+                        <input type="text" id="export-tax-id" placeholder="Ej: B12345678" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500" />
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Formato de Salida</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <label class="border rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/20 transition-all border-emerald-500 bg-emerald-50/40">
+                            <input type="radio" name="export-format" value="csv" class="hidden" checked onchange="updateSelectedFormat(this)" />
+                            <span class="text-3xl mb-2">📊</span>
+                            <span class="text-sm sm:text-base font-semibold text-gray-800">CSV Relacional</span>
+                        </label>
+                        <label class="border border-gray-200 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/20 transition-all">
+                            <input type="radio" name="export-format" value="excel" class="hidden" onchange="updateSelectedFormat(this)" />
+                            <span class="text-3xl mb-2">📑</span>
+                            <span class="text-sm sm:text-base font-semibold text-gray-800">Libro Excel</span>
+                        </label>
+                        <label class="border border-gray-200 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/20 transition-all">
+                            <input type="radio" name="export-format" value="json" class="hidden" onchange="updateSelectedFormat(this)" />
+                            <span class="text-3xl mb-2">📦</span>
+                            <span class="text-sm sm:text-base font-semibold text-gray-800">JSON Completo</span>
+                        </label>
+                        <label class="border border-gray-200 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/20 transition-all">
+                            <input type="radio" name="export-format" value="zip" class="hidden" onchange="updateSelectedFormat(this)" />
+                            <span class="text-3xl mb-2">🔒</span>
+                            <span class="text-sm sm:text-base font-semibold text-gray-800">ZIP Seguro</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="executeExport()" class="px-8 py-2.5 bg-indigo-600 hover:bg-gray-800 text-white rounded-lg text-sm font-medium shadow-md transition-colors flex items-center justify-center space-x-2">
+                        <span>Descargar Exportación</span>
+                    </button>
+                </div>
+
+                <div id="preview-container" class="hidden overflow-x-auto border border-gray-200 rounded-xl shadow-sm w-full">
+					<table class="min-w-full divide-y divide-gray-200">
+						<thead class="bg-gray-50">
+							<tr>
+								<th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Nº Documento</th>
+								<th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Emisor / Proveedor</th>
+								<th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">CIF</th>
+								<th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Fecha</th>
+								<th class="px-6 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Total (€)</th>
+							</tr>
+						</thead>
+						<tbody id="preview-body" class="bg-white divide-y divide-gray-200"></tbody>
+					</table>
+				</div>
+            </div>
+        </div>
+    </div>
+	
+    <div id="modal-invoice-management" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-6xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <!-- Draggable Header -->
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100 gap-3 shrink-0">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <span>🧾</span> Gestión de Facturas
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Consulta, crea, edita líneas de detalle y gestiona las facturas registradas</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" id="btn-new-invoice" onclick="openNewInvoiceModal()" class="px-4 py-2 bg-indigo-600 hover:bg-gray-800 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+						+ Nueva Factura
+					</button>
+                    <button type="button" onclick="closeInvoicesModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition" aria-label="Cerrar gestión de facturas">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- Invoice Filters -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="lg:col-span-2">
+                        <label for="inv-filter-search" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Buscar (Nº o descripción)</label>
+                        <input type="text" id="inv-filter-search" placeholder="Ej: FAC-2026-001" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label for="inv-filter-start" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Emisión desde</label>
+                        <input type="date" id="inv-filter-start" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label for="inv-filter-end" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Emisión hasta</label>
+                        <input type="date" id="inv-filter-end" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label for="inv-filter-sort" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Ordenar por</label>
+                        <select id="inv-filter-sort" onchange="loadInvoicesList(true)" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            <option value="invoice_date:desc">Fecha (más reciente)</option>
+                            <option value="invoice_date:asc">Fecha (más antigua)</option>
+                            <option value="total:desc">Total (mayor a menor)</option>
+                            <option value="total:asc">Total (menor a mayor)</option>
+                            <option value="invoice_number:asc">Nº Factura (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <p id="inv-total-label" class="text-xs font-medium text-gray-500">Mostrando 0 facturas</p>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="clearInvoiceFilters()" class="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg">
+                            Limpiar filtros
+                        </button>
+                        <button type="button" onclick="loadInvoicesList(true)" class="px-4 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-gray-800 text-white rounded-lg">
+                            Filtrar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Invoices Table -->
+                <div class="overflow-x-auto border border-gray-200 rounded-xl shadow-sm w-full">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Nº Factura</th>
+                                <th class="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Fecha Emisión</th>
+                                <th class="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Vencimiento</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Base</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">IVA</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Total</th>
+                                <th class="px-5 py-3.5 text-center text-xs font-semibold text-gray-500 uppercase">Líneas</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoices-list-body" class="bg-white divide-y divide-gray-200">
+                            <tr><td colspan="8" class="px-6 py-8 text-center text-sm text-gray-500">Cargando facturas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Invoices Pagination -->
+                <div class="flex justify-between items-center pt-1">
+                    <button type="button" id="inv-btn-prev" onclick="changeInvoicesPage(-1)" disabled class="px-3.5 py-1.5 text-xs font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-40">
+                        ← Anterior
+                    </button>
+                    <span id="inv-page-info" class="text-xs text-gray-500 font-medium">Página 1</span>
+                    <button type="button" id="inv-btn-next" onclick="changeInvoicesPage(1)" disabled class="px-3.5 py-1.5 text-xs font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-40">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- DELIVERY NOTES MANAGEMENT MODAL (/api/notes)                       -->
+    <!-- ================================================================== -->
+    <div id="modal-delivery-note-management" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-6xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <!-- Draggable Header -->
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100 gap-3 shrink-0">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <span>📦</span> Gestión de Albaranes
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Consulta, crea, edita y gestiona los albaranes registrados</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" id="btn-new-delivery-note" onclick="openNewDeliveryNoteModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+						+ Nuevo Albarán
+					</button>
+                    <button type="button" onclick="closeDeliveryNotesModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition" aria-label="Cerrar gestión de albaranes">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- Delivery Notes Filters -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="lg:col-span-2">
+                        <label for="note-filter-search" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Buscar por referencia</label>
+                        <input type="text" id="note-filter-search" placeholder="Ej: ALB-2026-001" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500" />
+                    </div>
+                    <div>
+                        <label for="note-filter-start" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Entrega desde</label>
+                        <input type="date" id="note-filter-start" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500" />
+                    </div>
+                    <div>
+                        <label for="note-filter-end" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Entrega hasta</label>
+                        <input type="date" id="note-filter-end" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500" />
+                    </div>
+                    <div>
+                        <label for="note-filter-sort" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Ordenar por</label>
+                        <select id="note-filter-sort" onchange="loadDeliveryNotesList(true)" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-emerald-500 focus:border-emerald-500">
+                            <option value="delivery_date:desc">Fecha entrega (más reciente)</option>
+                            <option value="delivery_date:asc">Fecha entrega (más antigua)</option>
+                            <option value="total:desc">Total (mayor a menor)</option>
+                            <option value="total:asc">Total (menor a mayor)</option>
+                            <option value="delivery_reference_number:asc">Referencia (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <p id="note-total-label" class="text-xs font-medium text-gray-500">Mostrando 0 albaranes</p>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="clearDeliveryNoteFilters()" class="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg">
+                            Limpiar filtros
+                        </button>
+                        <button type="button" onclick="loadDeliveryNotesList(true)" class="px-4 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-gray-800 text-white rounded-lg">
+                            Filtrar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Delivery Notes Table -->
+                <div class="overflow-x-auto border border-gray-200 rounded-xl shadow-sm w-full">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Nº Referencia</th>
+                                <th class="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Fecha Entrega</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Base</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">% IVA</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">IVA</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Total</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="delivery-notes-list-body" class="bg-white divide-y divide-gray-200">
+                            <tr><td colspan="7" class="px-6 py-8 text-center text-sm text-gray-500">Cargando albaranes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Delivery Notes Pagination -->
+                <div class="flex justify-between items-center pt-1">
+                    <button type="button" id="note-btn-prev" onclick="changeDeliveryNotesPage(-1)" disabled class="px-3.5 py-1.5 text-xs font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-40">
+                        ← Anterior
+                    </button>
+                    <span id="note-page-info" class="text-xs text-gray-500 font-medium">Página 1</span>
+                    <button type="button" id="note-btn-next" onclick="changeDeliveryNotesPage(1)" disabled class="px-3.5 py-1.5 text-xs font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-40">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- SUBMODAL: CREATE / EDIT INVOICE (/api/invoices)                    -->
+    <!-- ================================================================== -->
+    <div id="modal-invoice-crud" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-[60] p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-5xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100 shrink-0">
+                <div>
+                    <h3 id="crud-inv-title" class="text-lg font-bold text-gray-900">Nueva Factura</h3>
+                    <p id="crud-inv-subtitle" class="text-xs text-gray-600 mt-0.5">Gestión directa mediante /api/invoices</p>
+                </div>
+                <button type="button" onclick="closeInvoiceCrudModal()" class="text-gray-400 hover:text-gray-700 p-1" aria-label="Cerrar ventana">✕</button>
+            </div>
+
+            <div id="crud-inv-error" class="hidden mx-6 mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-start gap-2.5 shrink-0">
+                <span class="font-bold text-red-600 shrink-0 mt-0.5">⚠️</span>
+                <p id="crud-inv-error-text" class="flex-1 whitespace-pre-line font-medium"></p>
+                <button type="button" onclick="hideInvoiceModalError()" class="text-red-400 hover:text-red-700 font-bold leading-none px-1">✕</button>
+            </div>
+
+            <form id="form-invoice-crud" onsubmit="saveInvoiceCrud(event)" class="p-6 overflow-y-auto space-y-5">
+                <input type="hidden" id="crud-inv-id" value="" />
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label for="crud-inv-number" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nº Factura *</label>
+                        <input type="text" id="crud-inv-number" maxlength="100" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-inv-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Emisión *</label>
+                        <input type="date" id="crud-inv-date" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-inv-po-ref" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Ref. Pedido (PO)</label>
+                        <input type="text" id="crud-inv-po-ref" maxlength="100" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+
+                    <div class="md:col-span-2 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="crud-inv-emitter-id" class="block text-xs font-semibold text-gray-600 uppercase mb-1">UUID Empresa Emisora *</label>
+                            <input type="text" id="crud-inv-emitter-id" list="known-company-uuids" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm font-mono" />
+                        </div>
+                        <div>
+                            <label for="crud-inv-receiver-id" class="block text-xs font-semibold text-gray-600 uppercase mb-1">UUID Empresa Receptora *</label>
+                            <input type="text" id="crud-inv-receiver-id" list="known-company-uuids" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm font-mono" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="crud-inv-op-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Operación</label>
+                        <input type="date" id="crud-inv-op-date" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-inv-exp-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Vencimiento</label>
+                        <input type="date" id="crud-inv-exp-date" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-inv-delivery-notes" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Albaranes (separados por coma)</label>
+                        <input type="text" id="crud-inv-delivery-notes" placeholder="ALB-001, ALB-002" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+
+                    <div class="md:col-span-2 lg:col-span-3">
+                        <label for="crud-inv-description" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Descripción</label>
+                        <input type="text" id="crud-inv-description" maxlength="1000" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+
+                    <div>
+                        <label for="crud-inv-tax-base" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Base Imponible (€) *</label>
+                        <input type="number" step="0.01" min="0" id="crud-inv-tax-base" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-inv-vat-pct" class="block text-xs font-semibold text-gray-600 uppercase mb-1">% IVA *</label>
+                        <input type="number" step="0.01" min="0" max="100" id="crud-inv-vat-pct" value="21.00" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-inv-vat-total" class="block text-xs font-semibold text-gray-600 uppercase mb-1">IVA Total (€) *</label>
+                        <input type="number" step="0.01" min="0" id="crud-inv-vat-total" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div class="lg:col-span-3">
+                        <label for="crud-inv-total-amount" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Importe Total (€) *</label>
+                        <input type="number" step="0.01" min="0" id="crud-inv-total-amount" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm font-bold text-gray-900" />
+                    </div>
+                </div>
+
+                <!-- Invoice Lines -->
+                <div class="pt-4 border-t border-gray-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-gray-700 uppercase">Líneas de Detalle</span>
+                        <button type="button" onclick="addInvoiceLineRow('crud-inv-lines-container')" class="px-3 py-1 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg">
+                            + Añadir Línea
+                        </button>
+                    </div>
+                    <div id="crud-inv-lines-container" class="space-y-2"></div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeInvoiceCrudModal()" class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-save-invoice-crud" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold shadow-sm">
+                        Guardar Factura
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- SUBMODAL: CREATE / EDIT DELIVERY NOTE (/api/notes)                 -->
+    <!-- ================================================================== -->
+    <div id="modal-delivery-note-crud" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-[60] p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-3xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100 shrink-0">
+                <div>
+                    <h3 id="crud-note-title" class="text-lg font-bold text-gray-900">Nuevo Albarán</h3>
+                    <p id="crud-note-subtitle" class="text-xs text-gray-600 mt-0.5">Gestión directa mediante /api/notes</p>
+                </div>
+                <button type="button" onclick="closeDeliveryNoteCrudModal()" class="text-gray-400 hover:text-gray-700 p-1" aria-label="Cerrar ventana">✕</button>
+            </div>
+
+            <div id="crud-note-error" class="hidden mx-6 mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-start gap-2.5 shrink-0">
+                <span class="font-bold text-red-600 shrink-0 mt-0.5">⚠️</span>
+                <p id="crud-note-error-text" class="flex-1 whitespace-pre-line font-medium"></p>
+                <button type="button" onclick="hideDeliveryNoteModalError()" class="text-red-400 hover:text-red-700 font-bold leading-none px-1">✕</button>
+            </div>
+
+            <form id="form-delivery-note-crud" onsubmit="saveDeliveryNoteCrud(event)" class="p-6 overflow-y-auto space-y-5">
+                <input type="hidden" id="crud-note-id" value="" />
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="crud-note-ref" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nº Referencia Albarán *</label>
+                        <input type="text" id="crud-note-ref" maxlength="100" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-note-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Entrega *</label>
+                        <input type="date" id="crud-note-date" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+
+                    <div>
+                        <label for="crud-note-supplier-id" class="block text-xs font-semibold text-gray-600 uppercase mb-1">UUID Empresa Proveedora *</label>
+                        <input type="text" id="crud-note-supplier-id" list="known-company-uuids" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm font-mono" />
+                    </div>
+                    <div>
+                        <label for="crud-note-receiver-id" class="block text-xs font-semibold text-gray-600 uppercase mb-1">UUID Empresa Receptora *</label>
+                        <input type="text" id="crud-note-receiver-id" list="known-company-uuids" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm font-mono" />
+                    </div>
+
+                    <div>
+                        <label for="crud-note-tax-base" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Base Imponible (€) *</label>
+                        <input type="number" step="0.01" min="0" id="crud-note-tax-base" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-note-vat-pct" class="block text-xs font-semibold text-gray-600 uppercase mb-1">% IVA *</label>
+                        <input type="number" step="0.01" min="0" max="100" id="crud-note-vat-pct" value="21.00" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-note-vat-total" class="block text-xs font-semibold text-gray-600 uppercase mb-1">IVA Total (€) *</label>
+                        <input type="number" step="0.01" min="0" id="crud-note-vat-total" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="crud-note-total-amount" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Importe Total (€) *</label>
+                        <input type="number" step="0.01" min="0" id="crud-note-total-amount" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm font-bold text-gray-900" />
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeDeliveryNoteCrudModal()" class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-save-delivery-note-crud" class="px-6 py-2.5 bg-indigo-600 hover:bg-gray-800 text-white rounded-lg text-sm font-semibold shadow-sm">
+                        Guardar Albarán
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- UNIFIED HUMAN VERIFICATION MODAL (Single and Batch)                -->
+    <!-- ================================================================== -->
+    <div id="modal-batch-verification" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto" style="z-index: 60;">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-5xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 bg-emerald-50 border-b border-emerald-100 gap-2 shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="batch-modal-progress" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
+                            Documento Individual
+                        </span>
+                        <h3 class="text-lg font-bold text-gray-900">Validación de Datos Extraídos</h3>
+                    </div>
+                    <p id="batch-modal-filename" class="text-xs text-gray-600 mt-1 font-medium truncate">documento.pdf</p>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">
+                    Pendiente de Confirmación
+                </span>
+            </div>
+
+            <div id="batch-modal-error" class="hidden mx-6 mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-start gap-2.5 shrink-0">
+                <span class="font-bold text-red-600 shrink-0 mt-0.5">⚠️</span>
+                <p id="batch-modal-error-text" class="flex-1 whitespace-pre-line font-medium"></p>
+                <button type="button" onclick="hideConfirmationModalError()" class="text-red-400 hover:text-red-700 font-bold leading-none px-1" aria-label="Cerrar aviso">✕</button>
+            </div>
+
+            <form id="form-batch-verification" onsubmit="saveAndContinueBatch(event)" class="p-6 overflow-y-auto space-y-5">
+                <input type="hidden" id="batch-conf-doc-id" value="" />
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label for="batch-conf-doc-type" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Tipo de Documento</label>
+                        <select id="batch-conf-doc-type" onchange="toggleVerificationInvoiceFields()" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm">
+                            <option value="FACTURA">FACTURA</option>
+                            <option value="ALBARAN">ALBARÁN</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="batch-conf-doc-number" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nº Documento</label>
+                        <input type="text" id="batch-conf-doc-number" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" required />
+                    </div>
+                    <div>
+                        <label for="batch-conf-issue-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Emisión</label>
+                        <input type="date" id="batch-conf-issue-date" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" required />
+                    </div>
+
+                    <div>
+                        <label for="batch-conf-issuer-tax-id" class="block text-xs font-semibold text-gray-600 uppercase mb-1">CIF Emisor</label>
+                        <input type="text" id="batch-conf-issuer-tax-id" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" required />
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label for="batch-conf-issuer-name" class="block text-xs font-semibold text-emerald-700 uppercase mb-1 flex justify-between">
+                            <span>Razón Social Emisor</span>
+                            <span class="text-[10px] bg-emerald-100 px-2 py-0.5 rounded text-emerald-800 font-bold">🔒 Se cifrará FLE</span>
+                        </label>
+                        <input type="text" id="batch-conf-issuer-name" class="w-full bg-gray-50 border border-emerald-300 rounded-lg p-2.5 text-sm" required />
+                    </div>
+
+                    <div>
+                        <label for="batch-conf-receiver-tax-id" class="block text-xs font-semibold text-gray-600 uppercase mb-1">CIF Receptor</label>
+                        <input type="text" id="batch-conf-receiver-tax-id" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" required />
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label for="batch-conf-receiver-name" class="block text-xs font-semibold text-emerald-700 uppercase mb-1 flex justify-between">
+                            <span>Razón Social Receptor</span>
+                            <span class="text-[10px] bg-emerald-100 px-2 py-0.5 rounded text-emerald-800 font-bold">🔒 Se cifrará FLE</span>
+                        </label>
+                        <input type="text" id="batch-conf-receiver-name" class="w-full bg-gray-50 border border-emerald-300 rounded-lg p-2.5 text-sm" required />
+                    </div>
+
+                    <div>
+                        <label for="batch-conf-tax-base" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Base Imponible (€)</label>
+                        <input type="number" step="0.01" min="0" id="batch-conf-tax-base" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="batch-conf-vat-pct" class="block text-xs font-semibold text-gray-600 uppercase mb-1">% IVA</label>
+                        <input type="number" step="0.01" min="0" max="100" id="batch-conf-vat-pct" value="21.00" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div>
+                        <label for="batch-conf-vat-total" class="block text-xs font-semibold text-gray-600 uppercase mb-1">IVA Total (€)</label>
+                        <input type="number" step="0.01" min="0" id="batch-conf-vat-total" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                    </div>
+                    <div class="lg:col-span-3">
+                        <label for="batch-conf-total-amount" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Importe Total (€)</label>
+                        <input type="number" step="0.01" min="0" id="batch-conf-total-amount" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm font-bold text-gray-900" required />
+                    </div>
+                </div>
+
+                <!-- Fields exclusive to InvoiceSavePayload -->
+                <div id="batch-invoice-fields" class="pt-4 border-t border-gray-200 space-y-4">
+                    <h4 class="text-xs font-bold text-indigo-700 uppercase tracking-wider">Datos Adicionales de Factura</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="md:col-span-2 lg:col-span-3">
+                            <label for="batch-conf-description" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Descripción (opcional)</label>
+                            <input type="text" id="batch-conf-description" maxlength="1000" placeholder="Concepto general de la factura" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label for="batch-conf-operation-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Operación</label>
+                            <input type="date" id="batch-conf-operation-date" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label for="batch-conf-due-date" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha Vencimiento</label>
+                            <input type="date" id="batch-conf-due-date" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                        </div>
+                        <div>
+                            <label for="batch-conf-po-ref" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Ref. Pedido (PO)</label>
+                            <input type="text" id="batch-conf-po-ref" maxlength="100" placeholder="Ej: PO-2026-01" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                        </div>
+                        <div class="md:col-span-2 lg:col-span-3">
+                            <label for="batch-conf-delivery-notes" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Referencias de Albaranes (separadas por coma)</label>
+                            <input type="text" id="batch-conf-delivery-notes" placeholder="Ej: ALB-001, ALB-002" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" />
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-gray-600 uppercase">Líneas de Detalle</span>
+                            <button type="button" onclick="addInvoiceLineRow('batch-lines-container')" class="px-3 py-1 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg">
+                                + Añadir Línea
+                            </button>
+                        </div>
+                        <div id="batch-lines-container" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t border-gray-100">
+                    <div>
+                        <button type="button" id="btn-cancel-batch" onclick="cancelEntireBatch()" class="text-xs font-semibold text-red-600 hover:text-red-800">
+                            Cancelar resto del lote
+                        </button>
+                    </div>
+                    <div class="flex w-full sm:w-auto justify-end gap-3">
+                        <button type="button" id="btn-skip-batch" onclick="skipCurrentBatchFile()" class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            Omitir archivo
+                        </button>
+                        <button type="submit" id="btn-submit-batch-item" class="px-6 py-2.5 bg-indigo-600 hover:bg-gray-800 text-white rounded-lg text-sm font-semibold shadow-md">
+                            Verificado: Cifrar y Guardar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- FINAL REPORT MODAL (Draggable)                                     -->
+    <!-- ================================================================== -->
+    <div id="modal-final-report" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl overflow-hidden my-auto">
+
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-gray-200">
+                <div class="flex items-center gap-3">
+                    <span id="report-icon" class="text-2xl">📊</span>
+                    <div>
+                        <h3 id="report-title" class="text-lg font-bold text-gray-900">Informe Final de Ingesta</h3>
+                        <p id="report-subtitle" class="text-xs text-gray-500">Resumen del procesamiento y cifrado FLE</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeFinalReport()" class="text-gray-400 hover:text-gray-600 transition p-1" aria-label="Cerrar informe">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-slate-50 border border-gray-200 rounded-xl p-3">
+                        <p class="text-[11px] font-semibold text-gray-500 uppercase">Total</p>
+                        <p id="report-count-total" class="text-xl font-extrabold text-gray-900">0</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                        <p class="text-[11px] font-semibold text-emerald-700 uppercase">Guardados</p>
+                        <p id="report-count-ok" class="text-xl font-extrabold text-emerald-700">0</p>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+                        <p class="text-[11px] font-semibold text-red-700 uppercase">Incidencias</p>
+                        <p id="report-count-err" class="text-xl font-extrabold text-red-700">0</p>
+                    </div>
+                </div>
+
+                <div id="report-block-ok" class="hidden">
+                    <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">✅ Documentos Cifrados y Guardados</h4>
+                    <ul id="report-list-ok" class="max-h-48 overflow-y-auto bg-emerald-50/40 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs text-gray-700"></ul>
+                </div>
+
+                <div id="report-block-err" class="hidden">
+                    <h4 class="text-xs font-bold text-red-700 uppercase tracking-wider mb-2">⚠️ Incidencias / Descartados</h4>
+                    <ul id="report-list-err" class="max-h-48 overflow-y-auto bg-red-50/40 border border-red-200 rounded-xl p-3 space-y-2 text-xs text-gray-700"></ul>
+                </div>
+
+                <div class="pt-4 border-t border-gray-100 flex justify-end">
+                    <button type="button" onclick="closeFinalReport()" class="px-6 py-2.5 bg-indigo-600 hover:bg-gray-800 text-white rounded-lg text-sm font-semibold shadow-sm transition-colors">
+                        Aceptar y Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+	<div id="modal-structured-import" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+    <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl overflow-hidden my-auto flex flex-col">
+        <div data-drag-handle class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100">
+            <div>
+                <h3 class="text-lg font-bold text-gray-900">Importación Estructurada (CSV / JSON / XML)</h3>
+                <p class="text-xs text-gray-600 mt-0.5">Carga directa atómica mediante /api/documents/import</p>
+            </div>
+            <button type="button" onclick="closeStructuredImportModal()" class="text-gray-400 hover:text-gray-700 p-1">✕</button>
+        </div>
+
+        <form id="form-structured-import" method="post" onsubmit="executeStructuredImport(event)" class="p-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="struct-import-entity" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Entidad *</label>
+                    <select id="struct-import-entity" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm">
+                        <option value="invoices">Facturas (invoices)</option>
+                        <option value="delivery_notes">Albaranes (delivery_notes)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="struct-import-format" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Formato *</label>
+                    <select id="struct-import-format" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm">
+                        <option value="csv">CSV</option>
+                        <option value="json">JSON</option>
+                        <option value="xml">XML</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="struct-import-file" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Archivo (.csv, .json, .xml) *</label>
+                <input type="file" id="struct-import-file" accept=".csv,.json,.xml" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 text-sm" />
+            </div>
+
+            <div id="struct-import-feedback" class="hidden p-3.5 rounded-xl text-xs border whitespace-pre-line font-medium"></div>
+
+            <div class="flex justify-end gap-3 pt-2 border-t border-gray-100">
+                <button type="button" onclick="closeStructuredImportModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700">Cancelar</button>
+                <button type="submit" id="btn-struct-import" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold">Importar Datos</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- AUTHENTICATED DOCUMENT VIEWER MODAL -->
+<div id="modal-document-viewer" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden flex justify-center items-center z-[60] p-4">
+    <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden">
+        <div data-drag-handle class="cursor-move select-none flex items-center justify-between px-6 py-3.5 bg-slate-100 border-b border-gray-200 shrink-0">
+            <div class="truncate pr-4">
+                <h3 id="doc-viewer-title" class="text-base font-bold text-gray-900 truncate">Vista previa del documento</h3>
+                <p id="doc-viewer-subtitle" class="text-xs text-gray-500">Descifrado en memoria mediante sesión autenticada</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-viewer-download" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold">
+                    Descargar
+                </button>
+                <button type="button" onclick="closeDocumentViewer()" class="text-gray-500 hover:text-gray-800 p-1.5 rounded-lg" aria-label="Cerrar visor">
+                    ✕
+                </button>
+            </div>
+        </div>
+        <div id="doc-viewer-content" class="flex-grow bg-slate-800 flex items-center justify-center overflow-auto p-2"></div>
+    </div>
+</div>
+
+<!-- CASCADE DELETE CONFIRMATION MODAL -->
+<div id="modal-confirm-delete-doc" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden flex justify-center items-center z-[60] p-4">
+    <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md overflow-hidden">
+        <div data-drag-handle class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-red-50 border-b border-red-100">
+            <h3 class="text-base font-bold text-red-900 flex items-center gap-2">
+                <span>⚠️</span> Confirmar Borrado en Cascada
+            </h3>
+            <button type="button" onclick="closeConfirmDeleteDocModal()" class="text-gray-400 hover:text-gray-700 p-1" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <p class="text-sm text-gray-700 leading-relaxed">
+                Vas a eliminar permanentemente el archivo <strong id="delete-doc-name" class="text-gray-900"></strong>
+                <span id="delete-doc-ref" class="text-gray-500"></span>.
+            </p>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                <strong>Efecto CASCADE:</strong> se eliminará el archivo cifrado y todas las facturas, líneas de detalle o albaranes vinculados en la base de datos. Esta acción no se puede deshacer.
+            </div>
+            <div class="flex justify-end gap-3 pt-2 border-t border-gray-100">
+                <button type="button" onclick="closeConfirmDeleteDocModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-confirm-delete-doc" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold shadow-sm">
+                    Eliminar Definitivamente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- INVOICE / DELIVERY NOTE DELETE CONFIRMATION MODAL -->
+<div id="modal-confirm-delete-record" style="z-index: 70;" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden flex justify-center items-center p-4">
+    <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md overflow-hidden">
+        <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-red-50 border-b border-red-100">
+            <h3 id="delete-record-title" class="text-base font-bold text-red-900 flex items-center gap-2">
+                <span>⚠️</span> Confirmar Eliminación
+            </h3>
+            <button type="button" onclick="closeConfirmDeleteRecordModal()" class="text-gray-400 hover:text-gray-700 p-1" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <p class="text-sm text-gray-700 leading-relaxed">
+                Vas a eliminar permanentemente <span id="delete-record-type">el registro</span>
+                <strong id="delete-record-name" class="text-gray-900"></strong>.
+            </p>
+            <div id="delete-record-warning" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                Se eliminará el registro de la base de datos. Esta acción no se puede deshacer.
+            </div>
+            <div class="flex justify-end gap-3 pt-2 border-t border-gray-100">
+                <button type="button" onclick="closeConfirmDeleteRecordModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-confirm-delete-record" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold shadow-sm">
+                    Eliminar Definitivamente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NOTIFICATION / RESULT MODAL (Topmost) -->
+    <div id="modal-dashboard-alert" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden flex justify-center items-start pt-16 z-[70] p-4">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md overflow-hidden">
+            <div data-drag-handle id="dashboard-alert-header" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-emerald-50 border-b border-emerald-100">
+                <h3 id="dashboard-alert-title" class="text-base font-bold text-gray-900">Aviso del Sistema</h3>
+                <button type="button" onclick="closeDashboardNotice()" class="text-gray-400 hover:text-gray-700 p-1" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="p-6 space-y-5">
+                <p id="dashboard-alert-message" class="text-sm text-gray-700 whitespace-pre-line leading-relaxed"></p>
+                <div class="flex justify-end pt-2 border-t border-gray-100">
+                    <button type="button" onclick="closeDashboardNotice()" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold shadow-sm">
+                        Aceptar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+	<!-- ================================================================== -->
+    <!-- UNIFIED SMART INGESTION MODAL (Single, Batch, and CSV/JSON)        -->
+    <!-- ================================================================== -->
+    <div id="modal-unified-ingestion" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-3xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100 gap-3 shrink-0">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <span>📥</span> Ingesta Inteligente de Documentos
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Sube uno o varios archivos (PDF, imágenes, CSV, JSON, XML) o captura una foto</p>
+                </div>
+                <button type="button" onclick="closeUnifiedIngestionModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition" aria-label="Cerrar ingesta">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6">
+                <div id="drop-zone-unified" class="border-2 border-dashed border-gray-300 rounded-xl p-10 text-center hover:border-indigo-500 hover:bg-indigo-50/30 transition-all cursor-pointer w-full">
+                    <input type="file" id="input-file-unified" aria-label="Seleccionar archivos" class="hidden" multiple onchange="handleUnifiedFilesSelected(event)" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.csv,.xlsx,.xls,.ods,.docx,.doc,.odt,.rtf,.txt,.xml,.json"/>
+                    <div class="flex flex-col items-center justify-center">
+                        <svg class="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <p class="text-base font-medium text-gray-700">Arrastra archivos aquí o <span class="text-indigo-600 underline">haz clic para examinar</span></p>
+                        <p class="text-sm text-gray-400 mt-2">Detección automática: importación atómica estructurada o extracción IA + verificación humana</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <input type="file" id="input-camera-single" aria-label="Capturar foto con cámara" class="hidden" accept="image/*" capture="environment" onchange="handleSingleCameraSelected(event)" />
+                    <button type="button" onclick="document.getElementById('input-camera-single').click()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Hacer Foto</span>
+                    </button>
+                </div>
+
+                <div id="import-progress-card" class="hidden bg-gray-50 p-5 rounded-lg border border-gray-200 flex items-center justify-between w-full">
+                    <div class="flex items-center space-x-4">
+                        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
+                        <div>
+                            <p id="import-status-text" class="text-base font-medium text-gray-800">Cargando...</p>
+                            <p id="import-status-subtext" class="text-sm text-gray-500">Ejecutando pipeline de validación...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Global Common Footer -->
+    <footer id="global-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>IO_moon | Chatbot IA</title>
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="icon" href="assets/IO_moon.png">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/auth_guard.js"></script>
+    <script src="js/navbar.js" defer></script>
+    <script src="js/chat.js" defer></script>
+	<script src="js/ui_components.js"></script>
+	<script src="js/footer.js" defer></script>
+</head>
+<body class="bg-slate-50 text-gray-900 font-sans flex flex-col h-[100dvh] overflow-hidden">
+
+    <!-- Responsive Global Header (managed by navbar.js) -->
+    <header id="global-header"></header>
+
+    <!-- Main Content: flex-1 min-h-0 prevents overflow on dynamic mobile viewport height -->
+    <main class="flex-1 min-h-0 container mx-auto px-2 sm:px-4 py-2 sm:py-6 max-w-4xl flex flex-col w-full">
+        
+        <!-- Compact Agent Header -->
+        <div class="bg-white p-3 sm:p-4 rounded-t-xl border border-gray-200 shadow-sm flex flex-col sm:flex-row gap-2 sm:gap-4 items-start sm:items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="text-xl sm:text-2xl">🤖</span>
+                <div>
+                    <h2 class="text-xs sm:text-sm font-bold text-gray-800">Agente de Datos (Text-to-SQL)</h2>
+                    <p class="text-[11px] sm:text-xs text-gray-500 hidden sm:block">Consulta la base de datos en lenguaje natural.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages Area (fills remaining space with internal scroll) -->
+        <div id="chat-history" class="flex-1 min-h-0 bg-slate-50 border-x border-gray-200 p-3 sm:p-4 overflow-y-auto flex flex-col gap-3 sm:gap-4 shadow-inner">
+            <div class="flex justify-start">
+                <div class="bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 sm:px-4 sm:py-3 max-w-[90%] sm:max-w-[75%] shadow-sm text-xs sm:text-sm">
+                    <p>Hola. Soy el asistente de datos de IO_moon. Pregúntame lo que necesites sobre las empresas, facturas o albaranes registrados.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Input and Send Button (always anchored at bottom) -->
+        <div class="bg-white p-2.5 sm:p-4 rounded-b-xl border border-gray-200 shadow-sm shrink-0">
+            <form id="chat-form" class="flex gap-2 sm:gap-3 items-end">
+                <div class="flex-1 min-w-0">
+                    <textarea id="chat-input" rows="1" placeholder="Escribe tu consulta..." 
+                        class="w-full px-3 py-2.5 sm:px-4 sm:py-3 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none resize-none max-h-28"></textarea>
+                </div>
+                <button type="submit" id="btn-send" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-medium text-sm transition-colors shadow-sm flex items-center justify-center shrink-0 h-[42px] sm:h-[46px]">
+                    <span>Enviar</span>
+                </button>
+            </form>
+        </div>
+        
+    </main>
+
+    <!-- Template for loading indicator -->
+    <template id="typing-indicator">
+        <div class="flex justify-start typing-bubble" id="temp-typing">
+            <div class="bg-white border border-gray-200 text-gray-500 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm flex gap-1 items-center">
+                <span class="animate-bounce inline-block w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                <span class="animate-bounce inline-block w-1.5 h-1.5 bg-gray-400 rounded-full" style="animation-delay: 0.2s"></span>
+                <span class="animate-bounce inline-block w-1.5 h-1.5 bg-gray-400 rounded-full" style="animation-delay: 0.4s"></span>
+            </div>
+        </div>
+    </template>
+	<!-- Global Common Footer -->
+	<footer id="global-footer"></footer>
+</body>
+</html>

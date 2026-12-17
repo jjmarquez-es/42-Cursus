@@ -1,0 +1,3 @@
+delivery_reference_number,delivery_date,supplier_cif,receiver_cif,delivery_base_amount,vat_percentage,vat_amount,total
+TEST-IMP-20261130-A-ALB-CSV-01,2026-11-30,B12345678,B87654321,100.00,21.00,21.00,121.00
+TEST-IMP-20261130-A-ALB-CSV-02,2026-11-30,B12345678,B87654321,200.00,21.00,42.00,242.00

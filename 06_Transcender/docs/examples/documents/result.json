@@ -1,0 +1,40 @@
+{
+  "mode": "prepare",
+  "prefix": "EVAL-3ADE3A469A",
+  "emitter_cif": "B12345678",
+  "receiver_cif": "B87654321",
+  "files": [
+    {
+      "file": "factura.pdf",
+      "bytes": 839,
+      "sha256": "e29a1264f9d786e6cf8815fe59cd8f6489ab6ed8f1857feefd45b659bb187dee"
+    },
+    {
+      "file": "vacio.pdf",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "texto_disfrazado.pdf",
+      "bytes": 25,
+      "sha256": "00da3539553020a1f588940e7beb99194592b59da47ef3667d98b43804a93db1"
+    },
+    {
+      "file": "demasiado_grande.pdf",
+      "bytes": 6292295,
+      "sha256": "6dbc681ffbae34d246b8d0e82b998ba940c344b57a8e1b493781e6721a2cf25c"
+    },
+    {
+      "file": "factura.png",
+      "bytes": 53384,
+      "sha256": "dc25632be800c6a647f96b7fd79030068408f08a278f2ace114c81cfbee41de9"
+    },
+    {
+      "file": "factura.jpg",
+      "bytes": 54269,
+      "sha256": "ae98d3dd877cbb02551f7d055defeef2dcd58d26d96726f9c734d81caa3dffa5"
+    }
+  ],
+  "note": "Synthetic sample manifest. Paths are relative to this directory; entries identify input files, not application test results.",
+  "created_at": "2026-12-10T11:03:54.539262+00:00"
+}

@@ -1,0 +1,32 @@
+email-validator
+fastapi==0.110.0
+uvicorn[standard]==0.27.1
+sqlmodel==0.0.16
+psycopg2-binary==2.9.9
+pydantic==2.6.3
+python-dotenv==1.0.1
+httpx==0.27.0
+hvac==2.1.0
+cryptography==42.0.5
+python-multipart
+python-magic
+clamd
+#ollama
+pdf2image
+
+# Motor OCR e IA
+paddleocr
+paddlepaddle
+
+# Procesamiento de Documentos
+pymupdf
+python-docx
+pandas
+pwdlib[argon2]
+openpyxl
+
+PyJWT # JWT autenticacion usuarios
+authlib
+itsdangerous
+
+defusedxml # protección frente a ataques XML

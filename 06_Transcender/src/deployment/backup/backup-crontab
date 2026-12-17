@@ -1,0 +1,2 @@
+# Daily PostgreSQL dump at 03:00 in TZ (default Europe/Madrid).
+0 3 * * * /scripts/backup.sh >> /backups/backup.log 2>&1

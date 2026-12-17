@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IO_moon - Activar Cuenta Invitada</title>
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="icon" href="assets/IO_moon.png">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/ui_components.js"></script>
+    <script src="js/accept-invite.js" defer></script>
+    <script src="js/footer.js" defer></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-gray-900 font-sans">
+
+    <!-- Main content centering the form and pushing the footer down -->
+    <main class="flex-grow flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
+            <div class="inline-flex items-center justify-center gap-2.5">
+                    <img src="assets/IO_moon_black.png" alt="Logo IO_moon" class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-contain bg-emerald-50 border border-emerald-200 p-0.5 shadow-sm">
+                    <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
+                        IO_moon
+                    </h2>
+            </div>
+            <h2 class="mt-3 text-xl font-bold text-gray-900">Activa tu cuenta</h2>
+            <p class="mt-1 text-sm text-gray-500">Completa tu registro para acceder a la plataforma.</p>
+        </div>
+
+        <div class="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
+            <div class="bg-white py-8 px-6 shadow-sm border border-gray-200 rounded-2xl sm:px-10">
+
+                <div id="invite-alert" class="hidden mb-4 p-3.5 rounded-xl text-xs font-medium"></div>
+
+                <form id="form-accept-invite" class="space-y-4">
+					<div>
+						<label for="accept-code" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Código de Invitación *</label>
+						<input type="text" id="accept-code" required placeholder="Pega aquí tu código de invitación" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+					</div>
+
+					<div>
+						<label for="accept-email" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Correo Electrónico *</label>
+						<input type="email" id="accept-email" required placeholder="tu.correo@empresa.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+					</div>
+
+					<div>
+						<label for="accept-fullname" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nombre Completo *</label>
+						<input type="text" id="accept-fullname" required minlength="2" maxlength="255" placeholder="Tu nombre y apellidos" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+					</div>
+
+					<div>
+						<label for="accept-password" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Nueva Contraseña *</label>
+						<input type="password" id="accept-password" required minlength="8" maxlength="128" placeholder="8-128 caracteres (A-Z, a-z, 0-9 y símbolo)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+					</div>
+
+					<div>
+						<label for="accept-password-confirm" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Confirmar Contraseña *</label>
+						<input type="password" id="accept-password-confirm" required minlength="8" maxlength="128" placeholder="Repite la contraseña" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+					</div>
+
+					<button type="submit" id="btn-accept-submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg text-sm shadow-sm transition">
+						Crear Cuenta y Entrar
+					</button>
+				</form>
+
+                <div class="mt-6 text-center">
+                    <a href="index.html" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">&larr; Volver al inicio de sesión</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Global Common Footer -->
+    <footer id="global-footer"></footer>
+
+</body>
+</html>

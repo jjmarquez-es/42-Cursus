@@ -1,0 +1,55 @@
+{
+  "mode": "prepare",
+  "prefix": "EVAL-3ADE3A469A",
+  "emitter_cif": "B12345678",
+  "receiver_cif": "B87654321",
+  "files": [
+    {
+      "file": "invoices.json",
+      "bytes": 1179,
+      "sha256": "1ce9edaf9011fd8d1f5c99968a967cf5a2acc8c32046d0f0787b490443fc4a9b"
+    },
+    {
+      "file": "invoices_lote_invalido.json",
+      "bytes": 1205,
+      "sha256": "60f1645e4668737fc258ae87e10a4008e0fba0a6c36be48f68d9f56871d49299"
+    },
+    {
+      "file": "invoices.csv",
+      "bytes": 832,
+      "sha256": "8e253f1f739dba8a9635501ed5d570e9e9c368729fd73fe76f36f785883f0dfc"
+    },
+    {
+      "file": "invoices.xml",
+      "bytes": 1464,
+      "sha256": "e1ffe5474f77e839a24fa86400048ceeffa28a638687ac379cbd181cd387d6c0"
+    },
+    {
+      "file": "delivery_notes.json",
+      "bytes": 550,
+      "sha256": "52d1397f909833be4e6a94b73545bde666e4ca6e650cd8b94f444d6b82b042a9"
+    },
+    {
+      "file": "delivery_notes_lote_invalido.json",
+      "bytes": 576,
+      "sha256": "5b5bc7f064c2537bf68f3c71f2705e16f84afeb86670051478926136d7213abd"
+    },
+    {
+      "file": "delivery_notes.csv",
+      "bytes": 312,
+      "sha256": "67a73edd6f50e391d740d7f784261819adfb00035e9c634b22427eb4c0af8501"
+    },
+    {
+      "file": "delivery_notes.xml",
+      "bytes": 832,
+      "sha256": "7f95fbf0f720381109c707a8fb4c96d2bcbb55c1e120e166a0688bd5016d500c"
+    },
+    {
+      "file": "json_roto.json",
+      "bytes": 14,
+      "sha256": "da2d32e2dfd85803b8734ef8fa56a043392a4b89afe13f53798640ff9dc18490"
+    }
+  ],
+  "note": "Synthetic sample manifest. Paths are relative to this directory; entries identify input files, not application test results.",
+  "created_at": "2026-12-10T11:03:54.539262+00:00"
+}

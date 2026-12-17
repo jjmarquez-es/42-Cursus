@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IO_moon | Ajustes del Sistema &amp; Servicios</title>
+    <link rel="stylesheet" href="css/tailwind.css">    
+    <link rel="icon" href="assets/IO_moon.png">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/auth_guard.js"></script>
+    <script src="js/navbar.js" defer></script>
+    <script src="js/ui_components.js"></script>
+    <script src="js/setting.js" defer></script>
+    <script src="js/footer.js" defer></script>
+</head>
+<body class="bg-slate-50 flex flex-col min-h-screen text-gray-800 font-sans">
+    
+    <!-- Header -->
+    <header id="global-header"></header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 sm:px-6 py-8 flex flex-col w-full max-w-7xl">
+		<div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">Panel de Control &amp; Administración</h2>
+            <p class="text-sm text-gray-500">Acceso a servicios, configuración del motor de IA (LiteLLM / Ollama), notificaciones Telegram y copias de seguridad.</p>
+        </div>
+
+        <!-- SERVICES AND TOOLS SHORTCUTS -->
+        <div class="mb-10">
+            <h3 class="text-lg font-bold text-indigo-900 uppercase tracking-wider mb-4">Servicios e Infraestructura</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                <!-- Adminer -->
+                <a href="/db_admin/" target="_blank" rel="noopener noreferrer"
+                   class="group p-4 bg-white rounded-xl border border-gray-200 hover:border-indigo-400 shadow-sm hover:shadow transition-all flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-sm font-bold text-gray-800 group-hover:text-indigo-700">Adminer</h4>
+                    </div>
+                    <p class="text-xs text-gray-500">Gestor visual PostgreSQL</p>
+                </a>
+
+                <!-- Mailpit -->
+                <a href="/mail/" target="_blank" rel="noopener noreferrer"
+                   class="group p-4 bg-white rounded-xl border border-gray-200 hover:border-teal-400 shadow-sm hover:shadow transition-all flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-sm font-bold text-gray-800 group-hover:text-teal-700">Mailpit</h4>
+                    </div>
+                    <p class="text-xs text-gray-500">Bandeja SMTP local</p>
+                </a>
+
+                <!-- HashiCorp Vault -->
+                <a href="/ui/" target="_blank" rel="noopener noreferrer"
+                   class="group p-4 bg-white rounded-xl border border-gray-200 hover:border-amber-400 shadow-sm hover:shadow transition-all flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-sm font-bold text-gray-800 group-hover:text-amber-700">HashiCorp Vault</h4>
+                    </div>
+                    <p class="text-xs text-gray-500">Bóveda de secretos y claves</p>
+                </a>
+
+                <!-- FastAPI Swagger -->
+                <a href="/docs" target="_blank" rel="noopener noreferrer"
+                   class="group p-4 bg-white rounded-xl border border-gray-200 hover:border-sky-400 shadow-sm hover:shadow transition-all flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-sm font-bold text-gray-800 group-hover:text-sky-700">FastAPI Docs</h4>
+                    </div>
+                    <p class="text-xs text-gray-500">Swagger UI y endpoints</p>
+                </a>
+
+                <!-- LiteLLM -->
+                <a href="#" onclick="window.open('https://' + window.location.hostname + ':4000/ui/', '_blank', 'noopener,noreferrer'); return false;"
+                   class="group p-4 bg-white rounded-xl border border-gray-200 hover:border-purple-400 shadow-sm hover:shadow transition-all flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-sm font-bold text-gray-800 group-hover:text-purple-700">LiteLLM Proxy</h4>
+                    </div>
+                    <p class="text-xs text-gray-500">Pasarela de modelos IA</p>
+                </a>
+
+                <!-- Backup Management -->
+                <button type="button" onclick="openBackupsModal()"
+                        class="group p-4 bg-white rounded-xl border border-gray-200 hover:border-emerald-400 shadow-sm hover:shadow transition-all flex flex-col justify-between text-left w-full">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <h4 class="text-sm font-bold text-gray-800 group-hover:text-emerald-700">Gestión de Backups</h4>
+                    </div>
+                    <p class="text-xs text-gray-500">Snapshots y retención PostgreSQL</p>
+                </button>
+
+                <!-- AI Provider Settings -->
+                <button type="button" id="btn-open-ai-settings" onclick="openAISettingsModal()"
+                        class="group p-4 bg-white rounded-xl border border-gray-200 hover:border-indigo-400 shadow-sm hover:shadow transition-all flex flex-col justify-between text-left w-full">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <h4 class="text-sm font-bold text-gray-800 group-hover:text-indigo-700">Motor IA</h4>
+                        <span id="ai-provider-badge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 uppercase">IA</span>
+                    </div>
+                    <p class="text-xs text-gray-500">Cambiar entre LiteLLM y Ollama local</p>
+                </button>
+
+                <!-- Admin Telegram Notifications -->
+                <button type="button" id="btn-open-telegram-settings" onclick="openTelegramSettingsModal()"
+                        class="group p-4 bg-white rounded-xl border border-gray-200 hover:border-sky-400 shadow-sm hover:shadow transition-all flex flex-col justify-between text-left w-full">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <h4 class="text-sm font-bold text-gray-800 group-hover:text-sky-700">Notificaciones Telegram</h4>
+                        <span id="telegram-card-badge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">Estado</span>
+                    </div>
+                    <p class="text-xs text-gray-500">Alertas al administrador y prueba de envío</p>
+                </button>
+
+            </div>
+        </div>
+
+        <div class="mb-10">
+            <h3 class="text-lg font-bold text-indigo-900 uppercase tracking-wider mb-4">🧪 Zona de Pruebas DevOps (Pipeline Diagnostics)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- 1. Test API Health -->
+                <div class="p-6 bg-white rounded-xl border border-gray-200 text-left flex flex-col shadow-sm">
+                    <h4 class="text-base font-semibold mb-1 text-gray-800">1. Ping de Backend</h4>
+                    <p class="text-xs text-gray-500 mb-4 flex-grow">Valida enrutamiento Nginx ➔ FastAPI.</p>
+                    <button id="test-api-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow-sm w-full text-sm">
+                        Ping /health
+                    </button>
+                    <div id="api-response" class="mt-4 text-xs font-mono text-gray-300 bg-gray-900 p-3 rounded-lg hidden overflow-x-auto h-24"></div>
+                </div>
+
+                <!-- 2. Test File Upload & Antivirus -->
+                <div class="p-6 bg-white rounded-xl border border-gray-200 text-left flex flex-col shadow-sm">
+                    <h4 class="text-base font-semibold mb-1 text-gray-800">2. Aislamiento Antivirus</h4>
+                    <p class="text-xs text-gray-500 mb-4 flex-grow">Envío a cuarentena y escaneo ClamAV.</p>
+                    <input type="file" id="input-scan-file" accept="image/*" capture="environment" class="hidden">
+                    <input type="file" id="input-upload-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.csv,.xlsx,.xls,.ods,.docx,.doc,.odt,.rtf,.txt,.xml,.json" class="hidden">
+                    <div class="flex gap-2">
+                        <button id="btn-scan-file" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3 rounded-lg transition-colors shadow-sm w-full text-xs">
+                            Escanear
+                        </button>
+                        <button id="btn-upload-file" type="button" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-3 rounded-lg transition-colors shadow-sm w-full text-xs">
+                            Subir
+                        </button>
+                    </div>
+                    <div id="upload-response" class="mt-4 text-xs font-mono text-gray-300 bg-gray-900 p-3 rounded-lg hidden overflow-x-auto h-24"></div>
+                </div>
+
+                <!-- 3. Test AI Extraction & Single Save -->
+                <div class="p-6 bg-white rounded-xl border border-gray-200 text-left flex flex-col shadow-sm">
+                    <h4 class="text-base font-semibold mb-1 text-gray-800">3. Inferencia IA & FLE</h4>
+                    <p class="text-xs text-gray-500 mb-2 flex-grow">Ejecución del OCR/LLM sobre un UUID.</p>
+                    <input type="text" id="ai-file-id" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg mb-2 text-xs focus:ring-2 focus:ring-orange-500" placeholder="UUID del archivo">
+                    <button id="test-ai-btn" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow-sm w-full text-xs mb-2">
+                        Extraer Datos IA
+                    </button>
+                    <button id="btn-save-db" type="button" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow-sm w-full text-xs hidden">
+                        💾 Guardar en BD
+                    </button>
+                    <div id="ai-response" class="mt-2 text-xs font-mono text-gray-300 bg-gray-900 p-3 rounded-lg hidden overflow-y-auto h-24"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <hr class="border-gray-200 mb-8"/>
+
+        <!-- SYSTEM CONFIGURATION AND SECRETS -->
+        <form id="form-settings" class="space-y-6">
+            <div id="settings-alert" class="hidden p-4 rounded-lg text-sm"></div>
+
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
+                <h3 class="text-lg font-semibold text-gray-800">Notificaciones y Mensajería</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="smtp-server" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Servidor SMTP</label>
+                        <input type="text" id="smtp-server" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" placeholder="smtp.empresa.com">
+                    </div>
+                    <div>
+                        <label for="smtp-port" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Puerto SMTP</label>
+                        <input type="text" id="smtp-port" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2.5 text-sm" placeholder="587">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" id="btn-save-settings" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg text-sm shadow-md transition-colors">
+                    Guardar Configuración
+                </button>
+            </div>
+        </form>
+    </main>
+
+	<!-- BACKUP MANAGEMENT MODAL (/api/backups) -->
+    <div id="modal-backup-management" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-4xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
+
+            <!-- Draggable Header -->
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 bg-emerald-50 border-b border-emerald-100 gap-3 shrink-0">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <span>💾</span> Gestión de Backups (PostgreSQL)
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Copias de seguridad bajo demanda y descargas de snapshots existentes</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="loadBackupsList()" class="px-3.5 py-2 bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs sm:text-sm font-medium transition-colors">
+                        🔄 Actualizar
+                    </button>
+                    <button type="button" id="btn-run-backup" onclick="runManualBackup()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                        ⚡ Crear Backup Ahora
+                    </button>
+                    <button type="button" onclick="closeBackupsModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition" aria-label="Cerrar gestión de backups">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-6 overflow-y-auto space-y-5">
+				<!-- Max Backups Limit Configuration -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-gray-200 rounded-xl p-4">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700 uppercase">Política de Retención</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Al superar el máximo, se eliminan automáticamente los backups más antiguos.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="backup-count-badge" class="text-xs font-mono font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700">
+                            0 / 7
+                        </span>
+                        <label for="backup-max-count" class="text-xs font-semibold text-gray-600">Máx:</label>
+                        <input type="number" id="backup-max-count" min="1" max="100" value="7" class="w-20 bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-center focus:ring-emerald-500 focus:border-emerald-500" />
+                        <button type="button" id="btn-save-max-backups" onclick="saveMaxBackups()" class="px-3.5 py-1.5 bg-gray-900 hover:bg-gray-800 text-white rounded-lg text-xs font-semibold transition-colors">
+                            Guardar límite
+                        </button>
+                    </div>
+                </div>
+                <!-- Operation Alert / Result -->
+                <div id="backup-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm border font-medium whitespace-pre-line"></div>
+
+                <!-- Snapshots Table -->
+                <div class="overflow-x-auto border border-gray-200 rounded-xl shadow-sm w-full">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Archivo</th>
+                                <th class="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase">Fecha</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Tamaño</th>
+                                <th class="px-5 py-3.5 text-right text-xs font-semibold text-gray-500 uppercase">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backups-list-body" class="bg-white divide-y divide-gray-200">
+                            <tr><td colspan="4" class="px-6 py-8 text-center text-sm text-gray-500">Cargando backups...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-xs text-gray-500">
+                    Nota: Los backups programados siguen ejecutándose automáticamente según la política de retención configurada en el servidor.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI PROVIDER SETTINGS MODAL (/api/settings/ai) -->
+    <div id="modal-ai-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100 gap-3 shrink-0">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <span>🧠</span> Configuración de Motor IA
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Selecciona entre LiteLLM y Ollama local para el chatbot y la extracción documental.</p>
+                </div>
+                <button type="button" onclick="closeAISettingsModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition" aria-label="Cerrar configuración de IA">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="form-ai-settings" onsubmit="saveAISettings(event)" class="p-6 overflow-y-auto space-y-5">
+                <div id="ai-settings-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm border font-medium whitespace-pre-line"></div>
+
+                <!-- Active AI Provider Selector -->
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
+                    <label for="ai-active-provider" class="block text-xs font-semibold text-gray-700 uppercase">Proveedor de IA Activo</label>
+                    <select id="ai-active-provider" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="litellm">LiteLLM (Proxy / Servidor Remoto)</option>
+                        <option value="ollama">Ollama (Local)</option>
+                    </select>
+                    <p class="text-xs text-gray-500">Se aplica en caliente tanto al Chatbot IA como a la extracción documental.</p>
+                </div>
+
+                <!-- LiteLLM Configuration -->
+                <div id="ai-config-litellm" class="bg-white p-4 rounded-xl border border-gray-200 space-y-3">
+                    <h4 class="text-sm font-bold text-gray-800">Parámetros de LiteLLM</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ai-litellm-url" class="block text-xs font-semibold text-gray-600 uppercase mb-1">URL Base LiteLLM</label>
+                            <input type="url" id="ai-litellm-url" required placeholder="http://litellm:4000" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label for="ai-litellm-model" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Modelo LiteLLM</label>
+                            <input type="text" id="ai-litellm-model" required placeholder="qwen-gpu" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ollama Local Configuration -->
+                <div id="ai-config-ollama" class="hidden bg-white p-4 rounded-xl border border-gray-200 space-y-3">
+                    <h4 class="text-sm font-bold text-gray-800">Parámetros de Ollama Local</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ai-ollama-url" class="block text-xs font-semibold text-gray-600 uppercase mb-1">URL Base Ollama</label>
+                            <input type="url" id="ai-ollama-url" required placeholder="http://ollama:11434" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label for="ai-ollama-model" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Modelo Ollama</label>
+                            <input type="text" id="ai-ollama-model" required placeholder="llama3.1" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="pt-3 border-t border-gray-100 flex flex-wrap justify-between items-center gap-3">
+                    <button type="button" id="btn-test-ai-connection" onclick="testAIConnection()" class="px-4 py-2 bg-white hover:bg-gray-50 border border-indigo-200 text-indigo-700 font-semibold text-sm rounded-lg shadow-sm transition">
+                        Probar Conexión IA
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeAISettingsModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                            Cancelar
+                        </button>
+                        <button type="submit" id="btn-save-ai-settings" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold shadow-sm transition">
+                            Guardar Configuración
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN TELEGRAM NOTIFICATIONS MODAL -->
+    <div id="modal-telegram-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4 overflow-y-auto">
+        <div data-draggable-modal class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+
+            <div data-drag-handle title="Arrastra para mover la ventana" class="cursor-move select-none flex items-center justify-between px-6 py-4 bg-indigo-50 border-b border-indigo-100 gap-3 shrink-0">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                        <span>📨</span> Notificaciones Telegram
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Controla los avisos al administrador (credenciales protegidas en Vault).</p>
+                </div>
+                <button type="button" onclick="closeTelegramSettingsModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition" aria-label="Cerrar notificaciones Telegram">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="form-telegram-settings" onsubmit="saveTelegramSettings(event)" class="p-6 overflow-y-auto space-y-5">
+                <div id="telegram-settings-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm border font-medium whitespace-pre-line"></div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-gray-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-gray-800">Estado en HashiCorp Vault</h4>
+                        <span id="ai-telegram-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">Comprobando...</span>
+                    </div>
+                    <p class="text-xs text-gray-500">
+                        Por seguridad, ni el token del bot ni el Chat ID se muestran en el navegador. Se gestionan exclusivamente en Vault (<code class="font-mono">secret/IO_moon/notifications</code>).
+                    </p>
+                    <label for="ai-telegram-enabled" class="flex items-start gap-3 cursor-pointer pt-1">
+                        <input type="checkbox" id="ai-telegram-enabled" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs text-gray-700">
+                            Activar alertas automáticas al administrador (cambios de IA, backups, gestión de usuarios y procesamiento documental).
+                        </span>
+                    </label>
+                </div>
+
+                <div class="pt-3 border-t border-gray-100 flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-reload-vault-telegram" onclick="reloadNotificationsFromVault()" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-semibold text-xs rounded-lg shadow-sm transition">
+                            Recargar Vault
+                        </button>
+                        <button type="button" id="btn-test-telegram" onclick="testAdminTelegramNotification()" class="px-3.5 py-2 bg-white hover:bg-gray-50 border border-indigo-200 text-indigo-700 font-semibold text-xs rounded-lg shadow-sm transition">
+                            Probar Telegram
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeTelegramSettingsModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                            Cerrar
+                        </button>
+                        <button type="submit" id="btn-save-telegram-settings" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold shadow-sm transition">
+                            Guardar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Global Common Footer -->
+    <footer id="global-footer"></footer>
+</body>
+</html>

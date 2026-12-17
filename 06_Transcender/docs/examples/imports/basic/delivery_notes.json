@@ -1,0 +1,24 @@
+{
+  "delivery_notes": [
+    {
+      "delivery_reference_number": "TEST-IMP-20261130-A-ALB-JSON-01",
+      "delivery_date": "2026-11-30",
+      "supplier_cif": "B12345678",
+      "receiver_cif": "B87654321",
+      "delivery_base_amount": "100.00",
+      "vat_percentage": "21.00",
+      "vat_amount": "21.00",
+      "total": "121.00"
+    },
+    {
+      "delivery_reference_number": "TEST-IMP-20261130-A-ALB-JSON-02",
+      "delivery_date": "2026-11-30",
+      "supplier_cif": "B12345678",
+      "receiver_cif": "B87654321",
+      "delivery_base_amount": "200.00",
+      "vat_percentage": "21.00",
+      "vat_amount": "42.00",
+      "total": "242.00"
+    }
+  ]
+}

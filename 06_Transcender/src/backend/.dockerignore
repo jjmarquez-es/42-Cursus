@@ -1,0 +1,42 @@
+# Credenciales locales (las variables se inyectan mediante Docker Compose)
+**/.env
+**/.env.*
+**/*.env
+**/ini_vault_personal.py
+
+# Entornos virtuales de Python
+**/.venv
+**/venv
+**/env
+**/ENV
+
+# Cachés y archivos generados de Python
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*$py.class
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.cache
+**/.coverage
+**/.coverage.*
+**/htmlcov
+**/coverage.xml
+**/build
+**/dist
+**/*.egg-info
+**/.eggs
+
+# Control de versiones, editores y sistema operativo
+**/.git
+**/.vscode
+**/.idea
+**/.DS_Store
+**/Thumbs.db
+**/*.swp
+**/*.swo
+
+# Logs y dependencias locales de frontend
+**/*.log
+**/node_modules
